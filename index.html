@@ -747,6 +747,26 @@ main{padding-top:var(--header-h);padding-bottom:24px}
   .product-price-box{font-size:10px;min-height:22px;padding:2px 1px}
 }
 
+
+/* ===== AJUSTES RESPONSIVE LA PERCHA ===== */
+.products-section{max-width:1440px;width:100%;margin:0 auto;padding:26px clamp(16px,3vw,42px) 48px}
+.products-header{display:flex}
+.products-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
+.product-card{background:#fff;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.045)}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.09)}
+.product-image{aspect-ratio:3/4;padding:12px;background:#f7f7f7;border:0}
+.product-image svg{max-height:100%;width:100%}
+.product-price-box{background:#fff;padding:12px 14px;text-align:left;font-family:var(--font-display);font-size:16px;font-weight:600;min-height:54px}
+.product-price-box .old-price{display:block;color:#888;font:11px var(--font-body);text-decoration:line-through}
+.product-badge{top:12px;left:12px;padding:5px 9px;font-size:10px;background:#111;color:#fff}
+.categories-section{padding:30px 20px 28px}
+.categories-grid{max-width:900px;margin:0 auto;gap:30px}
+.category-card{max-width:220px}
+.category-image{aspect-ratio:1/1;background:#f1f1f1}
+.category-label{font-family:var(--font-display);font-size:16px;letter-spacing:.02em}
+@media(max-width:1050px){.products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.products-section{padding-inline:20px}}
+@media(max-width:700px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.products-section{padding:14px 12px 32px}.products-header{display:flex}.product-image{padding:8px}.product-price-box{font-size:14px;padding:9px 10px;min-height:46px}.categories-grid{gap:10px}.category-card{max-width:150px}.category-label{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -884,6 +904,7 @@ main{padding-top:var(--header-h);padding-bottom:24px}
           <label>Precio anterior (opcional)<input id="editOldPrice" type="number" min="0" step="1"></label>
           <label>Categoría<input id="editCategory" required placeholder="Ej. dama, caballero, niños, accesorios"></label>
           <label>Tipo de prenda<input id="editType" required placeholder="Ej. Blusas"></label>
+          <label class="admin-wide">URL de fotografía<input id="editImageUrl" type="url" placeholder="https://...webp"></label>
           <label>Tallas (separadas por coma)<input id="editSizes" placeholder="XS, S, M, L"></label>
           <label>Colores (separados por coma)<input id="editColors" placeholder="negro, blanco, beige"></label>
           <label>Tipo de ilustración<select id="editSvgType"><option value="blouse">Blusa</option><option value="dress">Vestido</option><option value="pants">Pantalón</option><option value="shirt">Camisa</option><option value="jacket">Chaqueta</option><option value="tshirt">Camiseta</option><option value="skirt">Falda</option><option value="kidTop">Prenda infantil superior</option><option value="kidPants">Pantalón infantil</option><option value="kidDress">Vestido infantil</option></select></label>
@@ -908,10 +929,11 @@ main{padding-top:var(--header-h);padding-bottom:24px}
    CONFIGURACIÓN DE LA API
    ============================================================ */
 const API_BASE = 'http://127.0.0.1:8000';
-const API_PRODUCTS = `${API_BASE}/api/products`;
-const API_ADMIN_LOGIN = `${API_BASE}/admin/login`;
-const API_ADMIN_PRODUCTS = `${API_BASE}/admin/products`;
-const API_ADMIN_STATS = `${API_BASE}/admin/stats`;
+const API_PRODUCTS = `${API_BASE}/api/productos`;
+const API_ADMIN_PRODUCTS = `${API_BASE}/api/admin/productos`;
+const API_ADMIN_LOGIN = `${API_BASE}/api/admin/login`;
+
+const API_ADMIN_STATS = `${API_BASE}/api/admin/stats`;
 
 /* ============================================================
    ESTADO GLOBAL
@@ -1162,7 +1184,7 @@ async function loadProductsFromServer(force = false){
   renderLoadingShop();
   try{
     const data = await apiFetch(`${API_PRODUCTS}?visible_only=true`);
-    PRODUCTS = Array.isArray(data) ? data.map(normalizeProduct) : [];
+    PRODUCTS = Array.isArray(data) ? data.map(normalizeProduct) : (Array.isArray(data.productos) ? data.productos.map(normalizeProduct) : []);
     PRODUCTS_LOADED = true;
     buildCategories();
     renderShop();
@@ -1179,8 +1201,9 @@ function normalizeProduct(p){
   return {
     id: p.id,
     name: p.name || '',
-    category: p.category || '',
+    category: p.category || p.categoria || '',
     type: p.type || '',
+    image_url: p.image_url || '',
     price: Number(p.price || 0),
     oldPrice: p.old_price != null ? Number(p.old_price) : (p.oldPrice != null ? Number(p.oldPrice) : null),
     type_svg: p.type_svg || 'tshirt',
@@ -1279,7 +1302,7 @@ function productCard(p){
     <div class="product-card" onclick="showDetail(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail(${p.id})}" tabindex="0" role="button" aria-label="Ver ${escapeHtml(p.name)}">
       <div class="product-image">
         ${p.badge?`<span class="product-badge">${escapeHtml(p.badge)}</span>`:''}
-        ${svg}
+        ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : svg}
       </div>
       <div class="product-price-box">
         ${p.oldPrice?`<span class="old-price">${fmt(p.oldPrice)}</span>`:''}
@@ -1356,7 +1379,7 @@ function showDetail(id){
     return `<div class="detail-thumb ${i===0?'active':''}" data-idx="${i}" data-c1="${hex}" data-c2="${hex2}">${makeSvg(p.type_svg,hex,hex2)}</div>`;
   }).join('');
 
-  const mainImg = makeSvg(p.type_svg,COLORS[productColors[0]]?.hex||'#ffffff',COLORS[productColors[1]||productColors[0]]?.hex||'#ffffff');
+  const mainImg = p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:contain">` : makeSvg(p.type_svg,COLORS[productColors[0]]?.hex||'#ffffff',COLORS[productColors[1]||productColors[0]]?.hex||'#ffffff');
 
   $('#detailContent').innerHTML = `
     <div class="detail-gallery">
@@ -1407,7 +1430,7 @@ function showDetail(id){
     const c1 = COLORS[detailState.color]?.hex||'#ffffff';
     const idx = productColors.indexOf(detailState.color);
     const c2 = COLORS[productColors[(idx+1)%productColors.length]]?.hex||c1;
-    $('#mainImg').innerHTML = makeSvg(p.type_svg,c1,c2);
+    if(!p.image_url) $('#mainImg').innerHTML = makeSvg(p.type_svg,c1,c2);
     $$('.detail-thumb').forEach((t,i)=>t.classList.toggle('active',i===idx));
   }));
 
@@ -1658,8 +1681,8 @@ async function fetchAdminStats(){
 
 async function fetchAdminProducts(){
   try{
-    const data = await apiFetch(`${API_PRODUCTS}?visible_only=false`);
-    return Array.isArray(data) ? data.map(normalizeProduct) : [];
+    const data = await apiFetch(API_ADMIN_PRODUCTS);
+    return Array.isArray(data) ? data.map(normalizeProduct) : (Array.isArray(data.productos) ? data.productos.map(normalizeProduct) : []);
   }catch(err){
     if(err.status === 401){ adminLogout(); }
     throw err;
@@ -1806,6 +1829,7 @@ function editAdminProduct(id){
   $('#editOldPrice').value=p.oldPrice||'';
   $('#editCategory').value=p.category;
   $('#editType').value=p.type;
+  $('#editImageUrl').value=p.image_url||'';
   $('#editSizes').value=(p.sizes||[]).join(', ');
   $('#editColors').value=(p.colors||[]).join(', ');
   $('#editSvgType').value=p.type_svg||'shirt';
@@ -1831,6 +1855,7 @@ async function handleProductSubmit(e){
     old_price: $('#editOldPrice').value ? Number($('#editOldPrice').value) : null,
     category: $('#editCategory').value.trim(),
     type: $('#editType').value.trim(),
+    image_url: $('#editImageUrl').value.trim(),
     sizes: sizes,
     colors: colors.length ? colors : ['negro'],
     type_svg: $('#editSvgType').value,
