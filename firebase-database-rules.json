@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "la_percha": {
+      "productos": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'REEMPLAZAR_CON_UID_ADMIN'"
+      },
+      "tiendaConfig": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'REEMPLAZAR_CON_UID_ADMIN'"
+      },
+      "categorias": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'REEMPLAZAR_CON_UID_ADMIN'"
+      }
+    }
+  }
+}
