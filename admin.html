@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración | LA PERCHA</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script defer src="js/admin.js"></script>
+</head>
+<body>
+  <header class="admin-top">
+    <a href="index.html" class="brand">LA PERCHA</a>
+    <span>Panel de administración</span>
+    <button id="logoutBtn" class="outline-btn hidden">Cerrar sesión</button>
+  </header>
+
+  <main class="admin-wrap">
+    <section id="loginPanel" class="login-card">
+      <p class="eyebrow">ACCESO PRIVADO</p>
+      <h1>Administración</h1>
+      <p>Ingresa con el correo y contraseña registrados en Firebase Authentication.</p>
+      <form id="loginForm">
+        <label>Correo electrónico<input id="email" type="email" autocomplete="username" required></label>
+        <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary-btn" type="submit">Ingresar</button>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">GESTIÓN DE TIENDA</p><h1>Inventario</h1></div>
+        <button id="newProductBtn" class="primary-btn">+ Nuevo producto</button>
+      </div>
+      <div class="stats">
+        <div><strong id="totalProducts">0</strong><span>Productos</span></div>
+        <div><strong id="visibleProducts">0</strong><span>Visibles</span></div>
+        <div><strong id="outProducts">0</strong><span>Agotados</span></div>
+      </div>
+
+      <section class="editor-card">
+        <h2 id="formTitle">Agregar producto</h2>
+        <form id="productForm" class="product-form">
+          <input id="productId" type="hidden">
+          <label>Nombre<input id="productName" maxlength="100" required></label>
+          <label>Categoría
+            <select id="productCategory" required>
+              <option value="dama">Dama</option>
+              <option value="caballero">Caballero</option>
+              <option value="ninos">Niños</option>
+            </select>
+          </label>
+          <label>Precio (COP)<input id="productPrice" type="number" min="0" step="1" required></label>
+          <label>Stock<input id="productStock" type="number" min="0" step="1" value="0" required></label>
+          <label class="wide">Descripción<textarea id="productDescription" rows="3"></textarea></label>
+          <label class="wide">URL de imagen<input id="productImage" type="url" placeholder="https://..." required></label>
+          <label class="check-label"><input id="productVisible" type="checkbox" checked> Mostrar en la tienda</label>
+          <div class="form-actions wide">
+            <button class="primary-btn" type="submit">Guardar producto</button>
+            <button id="cancelEditBtn" class="outline-btn" type="button">Limpiar</button>
+          </div>
+          <p id="formMessage" class="message wide" role="status"></p>
+        </form>
+      </section>
+
+      <section class="inventory-card">
+        <div class="inventory-head"><h2>Productos registrados</h2><input id="adminSearch" type="search" placeholder="Buscar en inventario..."></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="productRows"><tr><td colspan="6">Cargando...</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <section class="editor-card">
+        <h2>Datos de la tienda</h2>
+        <form id="storeForm" class="product-form">
+          <label>Nombre<input id="cfgName" required></label>
+          <label>Descripción<input id="cfgDescription"></label>
+          <label>WhatsApp (solo números, con indicativo)<input id="cfgWhatsapp" placeholder="57..."></label>
+          <label>Instagram<input id="cfgInstagram" placeholder="@usuario o URL"></label>
+          <div class="form-actions wide"><button class="primary-btn" type="submit">Guardar configuración</button></div>
+          <p id="storeMessage" class="message wide" role="status"></p>
+        </form>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
